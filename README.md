@@ -137,3 +137,12 @@ Potential production improvements include:
 ## Repository
 
 https://github.com/ArthurMcM1727/Ignisware-Challenge.git
+
+
+## Deployment explanation:
+
+1. I am not familiar with kubernetes at the moment but I do plan on obtaining the certificate and training over the summer
+2. For monitoring and logging I would use centralized logging and health monitoring to catch execution failures and track app health. For ease of use and automation I would incorperate previous automation tasks to send myself (development team) scheduled emails with detailed and prettified logs so that I am not having to dig through raw log files that would be buried either in the source code or some where that I might forget
+3. CI/CD I would expand on the github actions to increase testing, include set actions for new contribors and pull requests.
+4. For security I made sure that the container is run as a non-root user, rebuild the base image (something that CI/CD could automate), and Restrict network access to contributors. 
+5. For disaster recovery I would likely implement scheduled backups at the same time that I rolled out logging/health reports emails and save the backup files somewhere outside of the source code and likely outside of the repo as well. I would also have a md file explicitely for deployment and recovery making sure that all contributors are familiar. 
