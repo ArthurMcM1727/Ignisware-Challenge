@@ -6,12 +6,24 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Install Python and required system packages
-RUN apt-get update && apt-get install -y \
-    python3 \
-    python3-pip \
-    python3-venv \
-    ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# Retry if Ubuntu repositories temporarily fail
+RUN set -eux; \
+    for attempt in 1 2 3; do \
+        if apt-get update -o Acquire::Retries=3 && \
+           apt-get install -y --no-install-recommends \
+               python3 \
+               python3-venv \
+               ca-certificates; then \
+            break; \
+        fi; \
+        if [ "$attempt" -eq 3 ]; then \
+            echo "Package installation failed after 3 attempts"; \
+            exit 1; \
+        fi; \
+        echo "Package installation failed. Retrying..."; \
+        sleep 5; \
+    done; \
+    rm -rf /var/lib/apt/lists/*
 
 # Set application working directory
 WORKDIR /app
@@ -31,3 +43,4 @@ COPY src/ ./src/
 
 # Run the Python application
 CMD ["python3", "src/starships.py"]
+
