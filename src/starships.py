@@ -97,7 +97,7 @@ def display_starships(starships):
         print(row)
 
     print("=" * len(header))
-    print(f"Total starhips retrieved: {len(starships)}")
+    print(f"Total starships retrieved: {len(starships)}")
 
 
 def main():

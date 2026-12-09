@@ -1,5 +1,5 @@
 
-name: Build and Publish Docker Image
+name: Test, Build and Publish Docker Image
 
 on:
   push:
@@ -17,8 +17,34 @@ env:
   IMAGE_NAME: ghcr.io/arthurmcm1727/ignisware-challenge
 
 jobs:
-  build-and-push:
+
+  # Job 1: Run automated Python tests
+  test:
+    name: Run Python Tests
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run Pytest
+        run: python -m pytest -v
+
+  # Job 2: Build and publish Docker image
+  build-and-push:
+    name: Build and Publish Docker Image
+    runs-on: ubuntu-latest
+    needs: test
 
     steps:
       - name: Checkout Repository
@@ -42,4 +68,3 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:latest
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
-
